@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Basic Calculator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+:root{
+  --primary:#2563eb;
+  --bg:#f4f7fb;
+  --card:#ffffff;
+  --btn:#e5e7eb;
+  --btn-dark:#d1d5db;
+  --text:#111827;
+  --radius:16px;
+  --shadow:0 10px 30px rgba(0,0,0,.1);
+}
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--bg);
+  font-family:Inter,system-ui,Arial;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+}
+
+.calculator{
+  width:100%;
+  max-width:360px;
+  background:var(--card);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:18px;
+}
+
+/* DISPLAY */
+.display{
+  background:#0f172a;
+  color:#fff;
+  border-radius:12px;
+  padding:14px;
+  text-align:right;
+  margin-bottom:14px;
+}
+.display small{
+  color:#94a3b8;
+  font-size:13px;
+}
+.display h2{
+  margin:6px 0 0;
+  font-size:32px;
+  overflow-x:auto;
+}
+
+/* BUTTON GRID */
+.keys{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+
+button{
+  padding:18px;
+  font-size:18px;
+  font-weight:700;
+  border:none;
+  border-radius:12px;
+  background:var(--btn);
+  cursor:pointer;
+}
+button:active{transform:scale(.97)}
+
+.op{background:var(--btn-dark)}
+.equal{
+  background:var(--primary);
+  color:#fff;
+  grid-column:span 2;
+}
+.clear{
+  background:#ef4444;
+  color:#fff;
+}
+.back{
+  background:#f59e0b;
+  color:#fff;
+}
+
+/* MOBILE */
+@media(max-width:400px){
+  .calculator{max-width:100%}
+}
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+  <div class="display">
+    <small id="history"></small>
+    <h2 id="screen">0</h2>
+  </div>
+
+  <div class="keys">
+    <button class="clear" onclick="clearAll()">AC</button>
+    <button class="back" onclick="backspace()">⌫</button>
+    <button class="op" onclick="input('%')">%</button>
+    <button class="op" onclick="input('/')">÷</button>
+
+    <button onclick="input('7')">7</button>
+    <button onclick="input('8')">8</button>
+    <button onclick="input('9')">9</button>
+    <button class="op" onclick="input('*')">×</button>
+
+    <button onclick="input('4')">4</button>
+    <button onclick="input('5')">5</button>
+    <button onclick="input('6')">6</button>
+    <button class="op" onclick="input('-')">−</button>
+
+    <button onclick="input('1')">1</button>
+    <button onclick="input('2')">2</button>
+    <button onclick="input('3')">3</button>
+    <button class="op" onclick="input('+')">+</button>
+
+    <button onclick="input('0')">0</button>
+    <button onclick="input('.')">.</button>
+    <button class="equal" onclick="calculate()">=</button>
+  </div>
+
+</div>
+
+<script>
+let current = "0";
+let history = "";
+
+const screen = document.getElementById("screen");
+const hist = document.getElementById("history");
+
+/* INPUT */
+function input(val){
+  if(current==="0" && !isNaN(val)) current="";
+  current += val;
+  screen.textContent = current;
+}
+
+/* CLEAR */
+function clearAll(){
+  current = "0";
+  history = "";
+  screen.textContent = "0";
+  hist.textContent = "";
+}
+
+/* BACKSPACE */
+function backspace(){
+  if(current.length>1){
+    current = current.slice(0,-1);
+  }else{
+    current = "0";
+  }
+  screen.textContent = current;
+}
+
+/* CALCULATE */
+function calculate(){
+  try{
+    let expr = current
+      .replace(/×/g,"*")
+      .replace(/÷/g,"/")
+      .replace(/%/g,"/100");
+
+    let result = Function('"use strict";return ('+expr+')')();
+
+    if(!isFinite(result)) throw "Error";
+
+    history = current;
+    hist.textContent = history;
+    current = round(result).toString();
+    screen.textContent = current;
+
+  }catch{
+    screen.textContent = "Error";
+    current = "0";
+  }
+}
+
+/* ROUNDING (FLOAT FIX) */
+function round(n){
+  return Math.round((n + Number.EPSILON) * 100000000) / 100000000;
+}
+
+/* KEYBOARD SUPPORT */
+document.addEventListener("keydown",e=>{
+  if((e.key>='0' && e.key<='9') || "+-*/.".includes(e.key)){
+    input(e.key);
+  }
+  if(e.key==="Enter") calculate();
+  if(e.key==="Backspace") backspace();
+  if(e.key==="Escape") clearAll();
+});
+</script>
+
+</body>
+</html>
